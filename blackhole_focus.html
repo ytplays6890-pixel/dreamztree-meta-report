@@ -19,6 +19,20 @@ const fragment=[
 "float rs=.108;float bend=.060/(r+.026);float twist=.22/(r+.042);vec2 warped=c+vec2(cos(a+twist),sin(a+twist))*(r+bend*exp(-r*2.0));",
 "float star=stars(warped+vec2(.5*resolution.x/resolution.y,.5));vec3 background=vec3(.002,.004,.010)+vec3(.72,.82,1.)*star*.85;",
 "float neb=noise(vec2(a*4.,r*18.-time*.035));background+=vec3(.018,.012,.012)*neb*exp(-pow((r-.50)*3.0,2.));",
+"// Captured matter: dust, rock fragments and hot gas spiral inward on slowly precessing paths.",
+"vec3 infall=vec3(0.);
+"for(int i=0;i<24;i++){
+"float fi=float(i);float seed=hash21(vec2(fi,fi*7.13));float phase=fract(time*(.018+seed*.018)+seed);
+"float orbitRadius=.125+(.66-.125)*(1.-phase);float orbitAngle=seed*6.28318+phase*(3.8+seed*2.2);
+"vec2 particlePos=vec2(cos(orbitAngle)*orbitRadius, sin(orbitAngle)*orbitRadius*.48);
+"float particleSize=mix(.0018,.0045,seed);float particle=exp(-dot(d-particlePos,d-particlePos)/(particleSize*particleSize));
+"vec2 trailPos=vec2(cos(orbitAngle-.12)* (orbitRadius+.035),sin(orbitAngle-.12)*(orbitRadius+.035)*.48);
+"vec2 seg=particlePos-trailPos;float along=clamp(dot(d-trailPos,seg)/max(dot(seg,seg),.00001),0.,1.);
+"float trailDist=length(d-(trailPos+seg*along));float trail=exp(-trailDist*trailDist/.000018)*(1.-along)*.45;
+"float fade=smoothstep(.108,.17,orbitRadius);
+"infall+=vec3(1.,.34,.12)*(particle+trail)*fade*(.55+.75*seed);
+ }
+"background+=infall;"
 "// Thin inclined accretion disk, with a brighter approaching side from relativistic Doppler beaming.",
 "float inclination=.235;float diskR=length(vec2(d.x,d.y/inclination));float inner=.135;float outer=.53;",
 "float edge=smoothstep(inner,inner+.018,diskR)*(1.-smoothstep(outer-.07,outer,diskR));",
