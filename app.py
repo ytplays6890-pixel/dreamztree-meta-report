@@ -3107,67 +3107,9 @@ def render_games_page():
     game = st.radio("Choose a game", ["🎮 Arcade Challenges", "🕳️ Black Hole Focus", "🧠 Brain Test", "🔢 Mini Sudoku", "🦖 Dino Runner"], horizontal=True, label_visibility="collapsed", key="games_page_choice")
     if game == "🕳️ Black Hole Focus":
         st.markdown("### 🕳️ Black Hole Focus")
-        st.caption("Terminal-style gravitational lensing focus timer, inspired by your reference video.")
-        focus_html = r"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
-*{box-sizing:border-box}html,body{margin:0;background:#101213;color:#d8d8d4;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
-.frame{position:relative;width:100%;height:650px;overflow:hidden;background:#101213;border:1px solid #303638;border-radius:6px}
-#view{width:100%;height:100%;display:block}.hud{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:10px 14px 12px;background:linear-gradient(transparent,rgba(7,9,10,.96) 35%)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.label{font-size:10px;color:#aab0ad;letter-spacing:2px}.timer{font-size:13px;color:#e2e3dc}
-.track{height:2px;background:#343a39;margin-top:8px}.fill{height:2px;width:0;background:#d3d5ca}
-.controls{display:flex;justify-content:flex-end;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px}
-button,select{font:11px ui-monospace,monospace;color:#d6d9d5;background:#171b1c;border:1px solid #454b4b;border-radius:3px;padding:6px 9px;cursor:pointer}
-button.primary{color:#f2f3ed;background:#303638;border-color:#747d7b}
-@media(max-width:600px){.frame{height:580px}.controls{justify-content:center}}
-</style></head><body><div class="frame"><canvas id="view"></canvas>
-<div class="hud"><div class="row"><span class="label">BLACK HOLE · DEEP WORK SESSION</span><span class="timer" id="clock">55:00 · FOCUS</span></div><div class="track"><div class="fill" id="progress"></div></div>
-<div class="controls"><label class="label">FOCUS <select id="focusLength"><option value="55">55 min</option><option value="25">25 min</option><option value="45">45 min</option><option value="60">60 min</option></select></label><label class="label">BREAK <select id="breakLength"><option value="5">5 min</option><option value="3">3 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label><button class="primary" id="start">▶ START</button><button id="pause">Ⅱ PAUSE</button><button id="reset">↻ RESET</button><button id="sound">SOUND OFF</button></div></div></div>
-<script>
-const canvas=document.getElementById('view'),gl=canvas.getContext('webgl',{alpha:false,antialias:true}),clock=document.getElementById('clock'),progress=document.getElementById('progress'),fs=document.getElementById('focusLength'),bs=document.getElementById('breakLength');
-let focusSecs=3300,breakSecs=300,remaining=focusSecs,mode='focus',running=false,deadline=0,audio=false,program=null,texture=null,lastDraw=0,lastActivity=Date.now();
-const off=document.createElement('canvas'),ctx=off.getContext('2d');
-const lines=[
-"How does @blackhole.glsl track work time?",
-"Short answer: it doesn't track your work time at all — it tracks the wall clock and pretends, plus a live 'are you typing' gate.",
-"The '1 hour' is a wall-clock sawtooth (blackhole.glsl: work phase)",
-"float workSec = WORK_PERIOD_MIN * 60.;",
-"float cycleSec = workSec + BREAK_MIN * 60.;",
-"float phase = mod(iTime, cycleSec);",
-"Date.tv is a Ghostty uniform: seconds since local midnight. It folds the day into repeating 60-minute cycles aligned to the clock.",
-"float grow = clamp(phase / workSec, 0., 1.);",
-"float r = mix(0.12, 1.0, grow);",
-"So intensity ramps linearly from the floor at the session start to maximum during minute 54:55.",
-"The part that responds to you is the idle gate (blackhole.glsl: typing state)",
-"float idle = max(0., (iTime - iTimeCursorChange) / 90.);",
-"iTimeCursorChange is the timestamp of the last cursor change — typing, output, anything that moves the cursor.",
-"Why this design: shaders are stateless — no buffer survives from one frame to the next.",
-"One nuance worth knowing: the two timers run on different clocks. Growth uses wall time, while the idle gate uses local activity.",
-"// event horizon · photon ring · gravitational lensing",
-"uniform float u_time; uniform float u_progress;",
-"void main(){ vec2 uv = gl_FragCoord.xy / resolution; }",
-"// accretion disk rendering pass",
-"// terminal output continues beyond viewport ..."
-];
-function fit(){let d=Math.min(devicePixelRatio||1,1.5),w=Math.max(640,Math.floor(canvas.clientWidth*d)),h=Math.max(400,Math.floor(canvas.clientHeight*d));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;off.width=w;off.height=h;if(gl)gl.viewport(0,0,w,h)}}
-function drawText(now){let w=off.width,h=off.height;ctx.fillStyle='#25292a';ctx.fillRect(0,0,w,h);let fs=Math.max(11,Math.floor(w/105)),lh=fs*1.72;ctx.font=fs+'px ui-monospace,Consolas,monospace';ctx.textBaseline='top';for(let y=0,k=0;y<h+lh;y+=lh,k++){ctx.globalAlpha=.92;ctx.fillStyle=k%5===0?'#e0e1d9':'#c2c7c2';ctx.fillText(lines[(k+Math.floor(now/18000))%lines.length],14+(k%3)*11,y,w-28)}ctx.globalAlpha=1}
-const vertex='attribute vec2 p; varying vec2 v; void main(){v=(p+1.0)*0.5;gl_Position=vec4(p,0.,1.);}';
-const fragment="precision highp float; varying vec2 v; uniform sampler2D tex; uniform float tm; uniform float idle;\nvoid main(){\nfloat aspect=1.72; vec2 c=vec2(.5,.52); vec2 p=(v-c)*vec2(aspect,1.0); float r=length(p); float a=atan(p.y,p.x);\nfloat bend=.052/(r+.032)*exp(-r*1.55); float twist=.105/(r+.065)*exp(-r*1.55);\nfloat aa=a+twist; float rr=max(.001,r-bend*.12); vec2 warped=c+vec2(cos(aa)*rr/aspect,sin(aa)*rr);\nwarped+=vec2(.0025*sin(tm*.55+a*6.),.002*cos(tm*.42+a*4.))*exp(-r*3.0);\nvec3 col=texture2D(tex,clamp(warped,vec2(.002),vec2(.998))).rgb;\nfloat diskRadius=.205+.006*sin(a*2.0+tm*.45); float disk=exp(-pow((r-diskRadius)*42.0,2.0));\nfloat streak=.58+.42*sin((a+1.7/(r+.055)-tm*.32)*13.0+sin(a*5.0)*1.2);\nfloat inner=exp(-pow((r-.132)*24.0,2.0)); float photon=exp(-pow((r-.104)*190.0,2.0));\ncol+=vec3(1.0,.24,.075)*disk*streak*1.05;\ncol+=vec3(1.0,.69,.39)*disk*disk*.95+vec3(.42,.57,.88)*disk*.16;\ncol+=vec3(1.0,.83,.62)*inner*.24+vec3(1.0,.94,.82)*photon*.95;\nfloat shadow=1.0-smoothstep(.088,.096,r); col*=shadow;\ncol+=vec3(.72,.82,1.0)*exp(-pow((r-.099)*48.0,2.0))*.24;\nfloat vignette=1.0-smoothstep(.58,1.08,length((v-c)*vec2(.9,1.0))); col*=vignette;\ncol*=1.0-.22*idle; gl_FragColor=vec4(col,1.0); }";
-function shader(type,src){let x=gl.createShader(type);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x}
-if(gl){try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);let p=gl.getAttribLocation(program,'p');gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,2,gl.FLOAT,false,0,0);texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.uniform1i(gl.getUniformLocation(program,'tex'),0)}catch(e){program=null}}
-function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-function update(){clock.textContent=fmt(remaining)+' · '+(mode==='focus'?'FOCUS':'BREAK');progress.style.width=(100*(1-remaining/(mode==='focus'?focusSecs:breakSecs)))+'%'}
-function ring(){if(!audio)return;try{let a=new(window.AudioContext||window.webkitAudioContext)();[620,820].forEach((f,i)=>{let o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.001,a.currentTime+i*.2);g.gain.exponentialRampToValueAtTime(.1,a.currentTime+i*.2+.03);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+i*.2+.4);o.start(a.currentTime+i*.2);o.stop(a.currentTime+i*.2+.42)})}catch(e){}}
-function tick(){if(running){remaining=Math.max(0,(deadline-Date.now())/1000);if(!remaining){running=false;mode=mode==='focus'?'break':'focus';remaining=mode==='focus'?focusSecs:breakSecs;ring()}update()}setTimeout(tick,200)}
-function reset(){running=false;mode='focus';focusSecs=+fs.value*60;breakSecs=+bs.value*60;remaining=focusSecs;update()}
-document.getElementById('start').onclick=()=>{if(!running){running=true;deadline=Date.now()+remaining*1000}};
-document.getElementById('pause').onclick=()=>{if(running){remaining=Math.max(0,(deadline-Date.now())/1000);running=false;update()}};
-document.getElementById('reset').onclick=reset;fs.onchange=reset;bs.onchange=reset;
-document.getElementById('sound').onclick=e=>{audio=!audio;e.target.textContent='SOUND '+(audio?'ON':'OFF')};
-['mousemove','keydown','pointerdown','touchstart'].forEach(x=>window.addEventListener(x,()=>lastActivity=Date.now(),{passive:true}));
-function render(now){fit();if(program&&gl){if(now-lastDraw>900){drawText(now);lastDraw=now;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,off)}gl.useProgram(program);gl.uniform1f(gl.getUniformLocation(program,'tm'),now*.001);gl.uniform1f(gl.getUniformLocation(program,'idle'),Math.min(1,(Date.now()-lastActivity)/90000));gl.drawArrays(gl.TRIANGLES,0,6)}requestAnimationFrame(render)}
-reset();tick();requestAnimationFrame(render);
-</script></body></html>"""
-        components.html(focus_html, height=670, scrolling=False)
+        st.caption("A cinematic terminal-style focus timer with animated gravitational lensing.")
+        focus_html = (Path(__file__).resolve().parent / "blackhole_focus.html").read_text(encoding="utf-8")
+        components.html(focus_html, height=680, scrolling=False)
     elif game == "🎮 Arcade Challenges":
         st.markdown("### ⚡ New Arcade Challenges")
         st.caption("Six new games plus Quiz Battle and 2048. Built for touchscreens, phones and desktops.")
