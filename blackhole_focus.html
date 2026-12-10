@@ -15,7 +15,7 @@ const fragment=[
 "float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash21(i),hash21(i+vec2(1.,0.)),f.x),mix(hash21(i+vec2(0.,1.)),hash21(i+vec2(1.,1.)),f.x),f.y);}",
 "float stars(vec2 p){vec2 g=p*vec2(210.,130.);vec2 id=floor(g),f=fract(g)-.5;float h=hash21(id);float d=length(f-(vec2(hash21(id+2.1),hash21(id+8.7))-.5)*.72);return (1.-smoothstep(.012,.038,d))*step(.988,h)*(.65+.35*sin(time*1.7+h*45.));}",
 "void main(){",
-"vec2 p=(uv-.5)*vec2(resolution.x/resolution.y,1.);vec2 c=vec2(0.,-.015);vec2 d=p-c;float r=length(d);float a=atan(d.y,d.x);",
+"vec2 p=(uv-.5)*vec2(resolution.x/resolution.y,1.);vec2 c=vec2(.105*sin(time*.105)+.035*sin(time*.047),-.015+.018*sin(time*.073));vec2 d=p-c;float r=length(d);float a=atan(d.y,d.x);",
 "float rs=.108;float bend=.060/(r+.026);float twist=.22/(r+.042);vec2 warped=c+vec2(cos(a+twist),sin(a+twist))*(r+bend*exp(-r*2.0));",
 "float star=stars(warped+vec2(.5*resolution.x/resolution.y,.5));vec3 background=vec3(.002,.004,.010)+vec3(.72,.82,1.)*star*.85;",
 "float neb=noise(vec2(a*4.,r*18.-time*.035));background+=vec3(.018,.012,.012)*neb*exp(-pow((r-.50)*3.0,2.));",
