@@ -3107,59 +3107,94 @@ def render_games_page():
     game = st.radio("Choose a game", ["🎮 Arcade Challenges", "🕳️ Black Hole Focus", "🧠 Brain Test", "🔢 Mini Sudoku", "🦖 Dino Runner"], horizontal=True, label_visibility="collapsed", key="games_page_choice")
     if game == "🕳️ Black Hole Focus":
         st.markdown("### 🕳️ Black Hole Focus")
-        st.caption("A visual focus timer inspired by gravitational lensing. Focus for 55 minutes, then take a 5-minute break.")
+        st.caption("A cinematic gravitational-lensing focus timer. The event horizon evolves throughout your session.")
         focus_html = r"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#070b15;color:#edf3ff;font-family:Inter,system-ui,Segoe UI,sans-serif}
-.wrap{padding:18px;border:1px solid #263449;border-radius:22px;background:radial-gradient(ellipse at 50% 42%,#19243a 0%,#0b1220 55%,#080d17 100%);overflow:hidden}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.eyebrow{font-size:11px;letter-spacing:2px;color:#9db4d6;font-weight:800}.status{padding:7px 11px;border-radius:99px;background:#14263a;border:1px solid #36506b;color:#bde8ff;font-size:12px;font-weight:800}
-.stage{height:340px;display:grid;place-items:center;position:relative;overflow:hidden}
-canvas{width:min(100%,560px);height:330px;display:block}
-.clock{text-align:center;margin-top:-8px}.time{font-size:clamp(38px,7vw,62px);font-weight:850;letter-spacing:2px;font-variant-numeric:tabular-nums}.phase{font-size:13px;color:#9fb0c8;letter-spacing:2px;text-transform:uppercase;font-weight:800;margin-top:3px}
-.bar{height:7px;background:#202b3d;border-radius:99px;overflow:hidden;margin:17px auto 6px;max-width:620px}.fill{height:100%;width:0;background:linear-gradient(90deg,#55b8ff,#c18cff,#ffad70);transition:width .4s}
-.controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:18px 0 8px}
-button,select{border:1px solid #34435a;border-radius:11px;padding:11px 16px;background:#17243a;color:#edf3ff;font-weight:800;cursor:pointer}
-button.primary{background:linear-gradient(120deg,#2389bd,#7961cc);border:0}button:hover{filter:brightness(1.15)}
-.note{text-align:center;color:#8495ad;font-size:12px;line-height:1.6;margin:12px auto 2px;max-width:650px}
-.settings{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;color:#aabbd1;font-size:12px}.settings select{padding:8px 10px}
-@media(max-width:520px){.wrap{padding:12px}.stage{height:280px}canvas{height:275px}}
+*{box-sizing:border-box}html,body{margin:0;background:#03050a;color:#e9efff;font-family:Inter,system-ui,Segoe UI,sans-serif}
+.shell{position:relative;overflow:hidden;border:1px solid #202b3c;border-radius:18px;background:#03050a;min-height:620px}
+.visual{position:absolute;inset:0;width:100%;height:100%;min-height:620px;display:block}
+.overlay{position:relative;z-index:2;min-height:620px;padding:18px 22px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,rgba(2,5,11,.72),transparent 25%,transparent 65%,rgba(2,5,11,.88))}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:11px;letter-spacing:3px;color:#a9b8d0;font-weight:800}.sub{font-size:19px;font-weight:750;margin-top:5px}.pill{font-size:11px;letter-spacing:1px;border:1px solid #63718a66;border-radius:30px;padding:8px 12px;color:#d8e5fa;background:#09111d99}
+.center{text-align:center;margin-top:auto;margin-bottom:10px;text-shadow:0 2px 22px #000}.time{font-size:clamp(42px,8vw,66px);font-weight:800;letter-spacing:3px;font-variant-numeric:tabular-nums}.phase{font-size:11px;letter-spacing:4px;color:#c4d2e7;margin-top:2px}
+.bottom{max-width:720px;width:100%;margin:0 auto}.bar{height:3px;background:#ffffff24;margin:15px 0 13px}.fill{height:100%;width:0;background:linear-gradient(90deg,#8acbff,#e5b7ff,#ffb47d);box-shadow:0 0 12px #b8caff;transition:width .3s}
+.controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.controls button,.settings select{background:#0b1422e8;color:#edf3ff;border:1px solid #65758b66;border-radius:8px;padding:10px 15px;font-weight:700;cursor:pointer}.controls .primary{background:#e8edf5;color:#111827;border-color:#e8edf5}.controls button:hover{filter:brightness(1.18)}.settings{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;color:#b5c2d7;font-size:12px;margin-top:12px}.settings select{padding:6px 8px;margin-left:5px}.hint{text-align:center;color:#8997ac;font-size:11px;margin-top:12px}
+@media(max-width:520px){.overlay{padding:14px}.shell,.visual,.overlay{min-height:570px}.sub{font-size:16px}}
 </style></head><body>
-<div class="wrap"><div class="top"><div><div class="eyebrow">DREAMZTREE · DEEP WORK</div><div style="font-weight:850;font-size:20px;margin-top:4px">Event Horizon</div></div><div class="status" id="status">READY TO FOCUS</div></div>
-<div class="stage"><canvas id="space" width="700" height="380"></canvas></div>
-<div class="clock"><div class="time" id="clock">55:00</div><div class="phase" id="phase">FOCUS SESSION</div></div>
-<div class="bar"><div class="fill" id="progress"></div></div>
-<div class="settings">Focus duration <select id="focusLength"><option value="55" selected>55 minutes</option><option value="25">25 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option></select> Break <select id="breakLength"><option value="5" selected>5 minutes</option><option value="3">3 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option></select></div>
-<div class="controls"><button class="primary" id="start">▶ Start focus</button><button id="pause">Ⅱ Pause</button><button id="reset">↻ Reset</button><button id="sound">♪ Sound: off</button></div>
-<div class="note">The black hole grows as your focus session progresses. Inactivity gently dims the scene. When the session ends, take a short break before beginning again. Keep this tab open while you work.</div></div>
+<div class="shell">
+<canvas class="visual" id="space"></canvas>
+<div class="overlay">
+ <div class="head"><div><div class="brand">DREAMZTREE · DEEP WORK</div><div class="sub">Event Horizon</div></div><div class="pill" id="status">READY</div></div>
+ <div class="center"><div class="time" id="clock">55:00</div><div class="phase" id="phase">FOCUS SESSION</div></div>
+ <div class="bottom"><div class="bar"><div class="fill" id="progress"></div></div>
+  <div class="controls"><button class="primary" id="start">▶ Start focus</button><button id="pause">Ⅱ Pause</button><button id="reset">↻ Reset</button><button id="sound">♪ Sound: off</button></div>
+  <div class="settings"><label>Focus <select id="focusLength"><option value="55" selected>55 min</option><option value="25">25 min</option><option value="45">45 min</option><option value="60">60 min</option></select></label><label>Break <select id="breakLength"><option value="5" selected>5 min</option><option value="3">3 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label></div>
+  <div class="hint">Stay in the flow. The accretion disk brightens as your focus deepens.</div>
+ </div>
+</div></div>
+<script id="fragment" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform float u_progress;
+uniform float u_break;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+void main(){
+ vec2 uv=(gl_FragCoord.xy-.5*u_resolution)/u_resolution.y;
+ float t=u_time*.12;
+ float r=length(uv);
+ float a=atan(uv.y,uv.x);
+ float horizon=.105+.018*u_progress;
+ vec2 warped=uv*(1.0+(.026/(r+.035)));
+ float stars=0.;
+ for(float k=0.;k<3.;k++){vec2 p=warped*(90.+k*75.);float n=hash(floor(p));stars+=step(.997,n)*(.45+.55*hash(floor(p)+3.))*smoothstep(.8,.05,r);}
+ float diskR=abs(r-(.205+.012*sin(a*2.+t)));
+ float swirl=a+2.2/(r+.045)-t*2.0;
+ float bands=sin(swirl*9.+noise(vec2(a*5.,r*25.))*3.);
+ float disk=exp(-diskR*38.)*(.45+.55*bands*.5+.5);
+ float inner=exp(-pow((r-.145)*25.,2.));
+ float glow=exp(-pow((r-.19)*12.,2.));
+ vec3 col=vec3(.008,.012,.022);
+ col+=vec3(.24,.34,.55)*stars;
+ col+=vec3(1.0,.30,.09)*disk*.75;
+ col+=vec3(1.0,.78,.48)*disk*disk*.9;
+ col+=vec3(.22,.48,.95)*glow*.16;
+ col+=vec3(.95,.78,.58)*inner*.22;
+ float photon=exp(-pow((r-.132)*170.,2.));
+ col+=vec3(1.0,.86,.66)*photon*.85;
+ float hole=smoothstep(horizon+.008,horizon-.006,r);
+ col*=hole;
+ float lens=exp(-pow((r-.122)*45.,2.));
+ col+=vec3(.72,.82,1.)*lens*.20;
+ float vignette=1.0-smoothstep(.45,.95,length(uv));
+ col*=vignette;
+ col*=1.0-.16*u_break;
+ gl_FragColor=vec4(col,1.);
+}
+</script>
 <script>
-const canvas=document.getElementById('space'),ctx=canvas.getContext('2d'),clock=document.getElementById('clock'),phase=document.getElementById('phase'),statusEl=document.getElementById('status'),progress=document.getElementById('progress');
-const focusSel=document.getElementById('focusLength'),breakSel=document.getElementById('breakLength');let focusSecs=55*60,breakSecs=5*60,remaining=focusSecs,mode='focus',running=false,deadline=0,raf=0,audio=false,lastActivity=Date.now(),particles=[];
-for(let i=0;i<170;i++)particles.push({x:Math.random()*700,y:Math.random()*380,r:.3+Math.random()*1.3,a:.15+Math.random()*.65,s:.2+Math.random()*.9});
+const canvas=document.getElementById('space'),gl=canvas.getContext('webgl',{alpha:false,antialias:true});
+const clock=document.getElementById('clock'),phase=document.getElementById('phase'),statusEl=document.getElementById('status'),progress=document.getElementById('progress');
+const focusSel=document.getElementById('focusLength'),breakSel=document.getElementById('breakLength');
+let focusSecs=55*60,breakSecs=5*60,remaining=focusSecs,mode='focus',running=false,deadline=0,audio=false,program=null;
 function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-function update(){clock.textContent=fmt(remaining);phase.textContent=mode==='focus'?'FOCUS SESSION':'RECOVERY BREAK';statusEl.textContent=running?(mode==='focus'?'FOCUS IN PROGRESS':'BREAK IN PROGRESS'):'PAUSED / READY';let total=mode==='focus'?focusSecs:breakSecs;progress.style.width=(100*(1-remaining/total))+'%'}
-function chime(){if(!audio)return;try{let ac=new(window.AudioContext||window.webkitAudioContext)();[660,880].forEach((hz,i)=>{let o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hz;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.0001,ac.currentTime+i*.18);g.gain.exponentialRampToValueAtTime(.12,ac.currentTime+i*.18+.03);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+i*.18+.4);o.start(ac.currentTime+i*.18);o.stop(ac.currentTime+i*.18+.42)})}catch(e){}}
-function finish(){running=false;if(mode==='focus'){mode='break';remaining=breakSecs;statusEl.textContent='FOCUS COMPLETE · TAKE A BREAK'}else{mode='focus';remaining=focusSecs;statusEl.textContent='BREAK COMPLETE · READY AGAIN'}chime();update()}
-function tick(){if(running){let now=Date.now();remaining=Math.max(0,(deadline-now)/1000);if(remaining<=0)finish();update()}raf=requestAnimationFrame(tick)}
+function update(){clock.textContent=fmt(remaining);phase.textContent=mode==='focus'?'FOCUS SESSION':'RECOVERY BREAK';statusEl.textContent=running?(mode==='focus'?'FOCUS IN PROGRESS':'BREAK IN PROGRESS'):'READY / PAUSED';let total=mode==='focus'?focusSecs:breakSecs;progress.style.width=(100*(1-remaining/total))+'%'}
+function chime(){if(!audio)return;try{let ac=new(window.AudioContext||window.webkitAudioContext)();[660,880].forEach((hz,i)=>{let o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hz;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.0001,ac.currentTime+i*.18);g.gain.exponentialRampToValueAtTime(.1,ac.currentTime+i*.18+.03);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+i*.18+.4);o.start(ac.currentTime+i*.18);o.stop(ac.currentTime+i*.18+.42)})}catch(e){}}
+function finish(){running=false;if(mode==='focus'){mode='break';remaining=breakSecs;statusEl.textContent='FOCUS COMPLETE'}else{mode='focus';remaining=focusSecs;statusEl.textContent='BREAK COMPLETE'}chime();update()}
+function tick(){if(running){remaining=Math.max(0,(deadline-Date.now())/1000);if(remaining<=0)finish();update()}setTimeout(tick,200)}
 function start(){if(!running){running=true;deadline=Date.now()+remaining*1000;update()}}
 function pause(){if(running){remaining=Math.max(0,(deadline-Date.now())/1000);running=false;update()}}
 function reset(){running=false;mode='focus';focusSecs=+focusSel.value*60;breakSecs=+breakSel.value*60;remaining=focusSecs;update()}
 document.getElementById('start').onclick=start;document.getElementById('pause').onclick=pause;document.getElementById('reset').onclick=reset;
 focusSel.onchange=reset;breakSel.onchange=reset;document.getElementById('sound').onclick=()=>{audio=!audio;document.getElementById('sound').textContent='♪ Sound: '+(audio?'on':'off')};
-['mousemove','keydown','pointerdown','touchstart'].forEach(ev=>window.addEventListener(ev,()=>lastActivity=Date.now(),{passive:true}));
-function draw(){ctx.clearRect(0,0,700,380);let t=Date.now()/1000,idle=Math.min(1,(Date.now()-lastActivity)/90000);ctx.fillStyle='#080e1b';ctx.fillRect(0,0,700,380);
-particles.forEach(p=>{let a=p.a*(.65+.35*Math.sin(t*p.s+p.x));ctx.fillStyle='rgba(190,213,255,'+a+')';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()});
-let elapsed=mode==='focus'?1-remaining/focusSecs:1,base=mode==='focus'?.12+.42*elapsed:.14;let radius=mode==='focus'?48+elapsed*105:62;
-let cx=350,cy=184;
-ctx.save();ctx.translate(cx,cy);ctx.rotate(t*.12);
-for(let k=0;k<5;k++){ctx.beginPath();ctx.ellipse(0,0,radius*(1.35+k*.16),radius*(.27+k*.035),0,0,Math.PI*2);ctx.strokeStyle='rgba('+(k%2?95:245)+','+(k%2?173:157)+','+(k%2?255:104)+','+(base*.24)+')';ctx.lineWidth=12-k*1.5;ctx.shadowBlur=24;ctx.shadowColor=k%2?'#59aaff':'#ff9e62';ctx.stroke()}
-ctx.restore();
-let glow=ctx.createRadialGradient(cx,cy,radius*.65,cx,cy,radius*1.5);glow.addColorStop(0,'rgba(0,0,0,1)');glow.addColorStop(.68,'rgba(0,0,0,.98)');glow.addColorStop(.82,'rgba(5,9,20,.88)');glow.addColorStop(1,'rgba(5,9,20,0)');
-ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cy,radius*1.55,0,Math.PI*2);ctx.fill();
-ctx.beginPath();ctx.arc(cx,cy,radius*.78,0,Math.PI*2);ctx.fillStyle='#02040a';ctx.shadowColor='#8bcaff';ctx.shadowBlur=22;ctx.fill();ctx.shadowBlur=0;
-ctx.beginPath();ctx.ellipse(cx,cy,radius*1.35,radius*.32,0,Math.PI,Math.PI*2);ctx.strokeStyle='rgba(255,195,143,'+(base*.9)+')';ctx.lineWidth=5;ctx.shadowColor='#ff985f';ctx.shadowBlur=22;ctx.stroke();ctx.shadowBlur=0;
-if(idle>.15){ctx.fillStyle='rgba(3,7,15,'+(idle*.38)+')';ctx.fillRect(0,0,700,380)}
-requestAnimationFrame(draw)}
-reset();tick();draw();
+if(gl){
+ const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+ const fs=document.getElementById('fragment').textContent;
+ function shader(type,src){let sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));return sh}
+ try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));gl.useProgram(program);let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);let loc=gl.getAttribLocation(program,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0)}catch(e){program=null}
+}
+function render(now){if(gl&&program){let dpr=Math.min(window.devicePixelRatio||1,2),w=Math.floor(canvas.clientWidth*dpr),h=Math.floor(canvas.clientHeight*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}gl.useProgram(program);gl.uniform2f(gl.getUniformLocation(program,'u_resolution'),w,h);gl.uniform1f(gl.getUniformLocation(program,'u_time'),now*.001);let total=mode==='focus'?focusSecs:breakSecs;gl.uniform1f(gl.getUniformLocation(program,'u_progress'),1-remaining/total);gl.uniform1f(gl.getUniformLocation(program,'u_break'),mode==='break'?1:0);gl.drawArrays(gl.TRIANGLES,0,6)}requestAnimationFrame(render)}
+reset();tick();requestAnimationFrame(render);
 </script></body></html>"""
         components.html(focus_html, height=650, scrolling=False)
     elif game == "🎮 Arcade Challenges":
