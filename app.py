@@ -3104,10 +3104,10 @@ def render_games_page():
     .games-hero h1{margin:0;font-size:2.2rem}.games-hero p{margin:6px 0 0;color:#fffde8}
     </style><div class="games-hero"><h1>🎮 Dreamztree Game Zone</h1><p>Play quick arcade games, challenge your skills and beat your best scores.</p></div>
     """, unsafe_allow_html=True)
-    game = st.radio("Choose a game", ["🎮 Arcade Challenges", "🕳️ Black Hole Focus", "🧠 Brain Test", "🔢 Mini Sudoku", "🦖 Dino Runner"], horizontal=True, label_visibility="collapsed", key="games_page_choice")
-    if game == "🕳️ Black Hole Focus":
-        st.markdown("### 🕳️ Black Hole Focus")
-        st.caption("A cinematic terminal-style focus timer with animated gravitational lensing.")
+    game = st.radio("Choose a game", ["🎮 Arcade Challenges", "🕳️ Black Hole", "🧠 Brain Test", "🔢 Mini Sudoku", "🦖 Dino Runner"], horizontal=True, label_visibility="collapsed", key="games_page_choice")
+    if game == "🕳️ Black Hole":
+        st.markdown("### 🕳️ Black Hole")
+        st.caption("Standalone animated black-hole visualisation featuring an event horizon, photon ring, accretion disk and gravitational lensing.")
         focus_html = (Path(__file__).resolve().parent / "blackhole_focus.html").read_text(encoding="utf-8")
         components.html(focus_html, height=680, scrolling=False)
     elif game == "🎮 Arcade Challenges":
