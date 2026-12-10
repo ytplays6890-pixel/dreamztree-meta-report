@@ -29,35 +29,41 @@ const code=[
 "precision highp float;","void main() { gl_FragColor = vec4(color, 1.0); }","// the simulation continues ..."
 ];
 function resize(){const d=Math.min(devicePixelRatio||1,1.5),w=Math.floor(innerWidth*d),h=Math.floor(innerHeight*d);if(w!==W||h!==H){W=w;H=h;canvas.width=W;canvas.height=H;src.width=W;src.height=H;gl.viewport(0,0,W,H);lastTexture=0}}
-function drawText(t){cx.fillStyle='#111719';cx.fillRect(0,0,W,H);const fs=Math.max(11,Math.min(16,W/105)),lh=fs*1.7;cx.font=fs+'px Consolas,monospace';cx.textBaseline='top';const scroll=(t*.018)%lh;for(let col=0;col<3;col++){const x=18+col*W/3;for(let row=-1;row<Math.ceil(H/lh)+1;row++){const idx=(row+col*7+Math.floor(t/9000)+code.length*3)%code.length;cx.fillStyle=row%7===0?'rgba(245,246,238,.96)':'rgba(213,220,215,.88)';cx.fillText(code[idx],x,row*lh-scroll+(col%2)*5,W/3-24)}}}
+function drawText(t){cx.fillStyle='#111315';cx.fillRect(0,0,W,H);const fs=Math.max(10,Math.min(14,W/128)),lh=fs*1.58;cx.font=fs+'px Consolas,monospace';cx.textBaseline='top';const scroll=(t*.025)%lh;for(let row=-1;row<Math.ceil(H/lh)+1;row++){const idx=(row+Math.floor(t/11000)+code.length*4)%code.length;const y=row*lh-scroll;cx.fillStyle=row%6===0?'rgba(226,229,222,.9)':'rgba(190,199,194,.78)';cx.fillText(code[idx]+'     '+code[(idx+7)%code.length]+'     '+code[(idx+13)%code.length],14,y,W-28)}cx.globalAlpha=.28;cx.fillStyle='#aeb9b4';for(let row=0;row<H;row+=lh*5){cx.fillText('> '+code[Math.floor(row/lh)%code.length],14,row+2,W-28)}cx.globalAlpha=1}
 const vs='attribute vec2 p; varying vec2 v; void main(){v=(p+1.0)*.5;gl_Position=vec4(p,0.,1.);}';
 const fs=`precision highp float; varying vec2 v; uniform sampler2D tex; uniform vec2 res; uniform float tm; uniform float progress;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 void main(){
-float aspect=res.x/res.y; vec2 c=vec2(.5,.52); vec2 p=(v-c)*vec2(aspect,1.); float r=length(p); float a=atan(p.y,p.x);
-float grow=smoothstep(0.,1.,progress); float rs=mix(.092,.158,grow);
-float pull=(.018+.035*grow)/(r+.028); float swirl=.23/(r+.045);
-float rr=max(.001,r-pull*.13); float aa=a+swirl;
-vec2 q=c+vec2(cos(aa)*rr/aspect,sin(aa)*rr);
-float stream=sin(a*9.+r*46.-tm*1.25)*.0025*exp(-r*2.0);
-q+=vec2(cos(a),sin(a))*stream;
-q+=vec2(.002*sin(tm*.4+a*5.),.0015*cos(tm*.33+a*4.))*exp(-r*3.);
+float aspect=res.x/res.y; vec2 c=vec2(.5,.49); vec2 p=(v-c)*vec2(aspect,1.); float r=length(p); float a=atan(p.y,p.x);
+float pulse=.004*sin(tm*1.25)+.002*sin(tm*.47);
+float grow=smoothstep(0.,1.,progress); float rs=.047+.018*grow+pulse;
+float lens=.012/(r+.014)+.020/(r+.045); float bend=lens*exp(-r*1.7);
+float twist=.28/(r+.035)*exp(-r*1.3);
+float radial=max(.001,r-bend*.17); float aa=a+twist;
+vec2 q=c+vec2(cos(aa)*radial/aspect,sin(aa)*radial);
+float feed=sin(a*11.-tm*1.7+r*62.)*.0035*exp(-r*1.5);
+q+=vec2(cos(a),sin(a))*feed;
+q+=vec2(.0018*sin(tm*.5+a*7.),.0014*cos(tm*.38+a*5.))*exp(-r*3.);
 vec3 col=texture2D(tex,clamp(q,vec2(.001),vec2(.999))).rgb;
-float star=step(.9987,hash(floor(v*res/3.))); col+=vec3(.55,.63,.72)*star*.55;
-float diskR=mix(.225,.34,grow)+.008*sin(a*2.+tm*.3); float d=abs(r-diskR);
-float turbulence=.55+.45*sin(a*17.-tm*1.15+sin(a*5.)*2.);
-float beaming=.38+.62*pow(max(0.,cos(a-2.4)),2.);
-float disk=exp(-d*mix(39.,31.,grow))*turbulence*beaming;
-float inner=exp(-pow((r-(rs+.052))*19.,2.));
-float ring=exp(-pow((r-(rs+.012))*100.,2.));
-float photon=exp(-pow((r-(rs+.004))*240.,2.));
-col+=vec3(1.,.16,.035)*disk*1.35+vec3(1.,.49,.17)*disk*disk*1.2;
-col+=vec3(1.,.84,.62)*inner*.45+vec3(.72,.82,1.)*ring*.36+vec3(1.,.96,.86)*photon*.85;
-float hole=1.-smoothstep(rs,rs+.005,r); col*=1.-hole;
-float arc=exp(-pow((r-(rs+.006))*180.,2.))*(.5+.5*cos(a*2.)); col+=vec3(.82,.88,1.)*arc*.3;
-float streamLines=pow(max(0.,sin(a*13.+tm*1.8+r*80.)),18.)*exp(-pow((r-diskR)*8.,2.));
-col+=vec3(1.,.55,.27)*streamLines*.55;
-float vign=1.-smoothstep(.66,1.05,length((v-c)*vec2(.9,1.))); col*=vign;
+float star=step(.999,hash(floor(v*res/2.5))); col+=vec3(.62,.68,.72)*star*.55;
+float diskR=.135+.032*grow+.005*sin(a*2.+tm*.5); float d=abs(r-diskR);
+float turbulence=.62+.38*sin(a*19.-tm*1.55+sin(a*4.)*2.2);
+float beaming=.20+.80*pow(max(0.,cos(a-2.45)),2.2);
+float disk=exp(-d*58.)*turbulence*beaming;
+float diskWide=exp(-d*18.)*beaming;
+float hotSpot=exp(-pow((r-(rs+.028))*28.,2.));
+float photon=exp(-pow((r-(rs+.007))*190.,2.));
+float whiteRing=exp(-pow((r-(rs+.012))*85.,2.));
+col+=vec3(1.,.36,.13)*diskWide*.48;
+col+=vec3(1.,.66,.39)*disk*.75;
+col+=vec3(1.,.91,.78)*disk*disk*1.25;
+col+=vec3(.86,.91,1.)*hotSpot*.34;
+col+=vec3(.94,.96,1.)*whiteRing*.48+vec3(1.,1.,.96)*photon*.95;
+float hole=1.-smoothstep(rs,rs+.004,r); col*=1.-hole;
+float lensHalo=exp(-pow((r-(rs+.009))*36.,2.)); col+=vec3(.72,.82,1.)*lensHalo*.17;
+float streak=pow(max(0.,sin(a*15.-tm*2.4+r*100.)),20.)*exp(-pow((r-diskR)*7.,2.));
+col+=vec3(1.,.79,.56)*streak*.48;
+float vign=1.-smoothstep(.72,1.12,length((v-c)*vec2(.92,1.))); col*=vign;
 gl_FragColor=vec4(col,1.);
 }`;
 function sh(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
