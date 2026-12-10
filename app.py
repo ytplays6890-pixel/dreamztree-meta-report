@@ -3159,7 +3159,7 @@ const fragment=[
 'float aa=a+twist; vec2 uv=c+vec2(cos(aa),sin(aa))*(r-bend*.16);',
 'uv+=vec2(.003*sin(tm*.7+a*7.),.002*cos(tm*.5+a*5.))*exp(-r*4.);',
 'vec3 col=texture2D(tex,clamp(uv,vec2(.002),vec2(.998))).rgb;',
-'float dr=abs(r-(.205+.008*sin(a*3.+tm*.7)); float disk=exp(-dr*48.)*(.55+.45*sin((a+2.0/(r+.035)-tm*.42)*11.));',
+'float dr=abs(r-(.205+.008*sin(a*3.+tm*.7))); float disk=exp(-dr*48.)*(.55+.45*sin((a+2.0/(r+.035)-tm*.42)*11.));',
 'float photon=exp(-pow((r-.119)*155.,2.)); float hot=exp(-pow((r-.145)*25.,2.));',
 'col+=vec3(1.,.32,.11)*disk*.9+vec3(1.,.82,.62)*disk*disk*.7;',
 'col+=vec3(.98,.82,.65)*hot*.25+vec3(1.,.92,.8)*photon*.95;',
