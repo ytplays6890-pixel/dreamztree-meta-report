@@ -3104,8 +3104,65 @@ def render_games_page():
     .games-hero h1{margin:0;font-size:2.2rem}.games-hero p{margin:6px 0 0;color:#fffde8}
     </style><div class="games-hero"><h1>🎮 Dreamztree Game Zone</h1><p>Play quick arcade games, challenge your skills and beat your best scores.</p></div>
     """, unsafe_allow_html=True)
-    game = st.radio("Choose a game", ["🎮 Arcade Challenges", "🧠 Brain Test", "🔢 Mini Sudoku", "🦖 Dino Runner"], horizontal=True, label_visibility="collapsed", key="games_page_choice")
-    if game == "🎮 Arcade Challenges":
+    game = st.radio("Choose a game", ["🎮 Arcade Challenges", "🕳️ Black Hole Focus", "🧠 Brain Test", "🔢 Mini Sudoku", "🦖 Dino Runner"], horizontal=True, label_visibility="collapsed", key="games_page_choice")
+    if game == "🕳️ Black Hole Focus":
+        st.markdown("### 🕳️ Black Hole Focus")
+        st.caption("A visual focus timer inspired by gravitational lensing. Focus for 55 minutes, then take a 5-minute break.")
+        focus_html = r"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#070b15;color:#edf3ff;font-family:Inter,system-ui,Segoe UI,sans-serif}
+.wrap{padding:18px;border:1px solid #263449;border-radius:22px;background:radial-gradient(ellipse at 50% 42%,#19243a 0%,#0b1220 55%,#080d17 100%);overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.eyebrow{font-size:11px;letter-spacing:2px;color:#9db4d6;font-weight:800}.status{padding:7px 11px;border-radius:99px;background:#14263a;border:1px solid #36506b;color:#bde8ff;font-size:12px;font-weight:800}
+.stage{height:340px;display:grid;place-items:center;position:relative;overflow:hidden}
+canvas{width:min(100%,560px);height:330px;display:block}
+.clock{text-align:center;margin-top:-8px}.time{font-size:clamp(38px,7vw,62px);font-weight:850;letter-spacing:2px;font-variant-numeric:tabular-nums}.phase{font-size:13px;color:#9fb0c8;letter-spacing:2px;text-transform:uppercase;font-weight:800;margin-top:3px}
+.bar{height:7px;background:#202b3d;border-radius:99px;overflow:hidden;margin:17px auto 6px;max-width:620px}.fill{height:100%;width:0;background:linear-gradient(90deg,#55b8ff,#c18cff,#ffad70);transition:width .4s}
+.controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:18px 0 8px}
+button,select{border:1px solid #34435a;border-radius:11px;padding:11px 16px;background:#17243a;color:#edf3ff;font-weight:800;cursor:pointer}
+button.primary{background:linear-gradient(120deg,#2389bd,#7961cc);border:0}button:hover{filter:brightness(1.15)}
+.note{text-align:center;color:#8495ad;font-size:12px;line-height:1.6;margin:12px auto 2px;max-width:650px}
+.settings{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;color:#aabbd1;font-size:12px}.settings select{padding:8px 10px}
+@media(max-width:520px){.wrap{padding:12px}.stage{height:280px}canvas{height:275px}}
+</style></head><body>
+<div class="wrap"><div class="top"><div><div class="eyebrow">DREAMZTREE · DEEP WORK</div><div style="font-weight:850;font-size:20px;margin-top:4px">Event Horizon</div></div><div class="status" id="status">READY TO FOCUS</div></div>
+<div class="stage"><canvas id="space" width="700" height="380"></canvas></div>
+<div class="clock"><div class="time" id="clock">55:00</div><div class="phase" id="phase">FOCUS SESSION</div></div>
+<div class="bar"><div class="fill" id="progress"></div></div>
+<div class="settings">Focus duration <select id="focusLength"><option value="55" selected>55 minutes</option><option value="25">25 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option></select> Break <select id="breakLength"><option value="5" selected>5 minutes</option><option value="3">3 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option></select></div>
+<div class="controls"><button class="primary" id="start">▶ Start focus</button><button id="pause">Ⅱ Pause</button><button id="reset">↻ Reset</button><button id="sound">♪ Sound: off</button></div>
+<div class="note">The black hole grows as your focus session progresses. Inactivity gently dims the scene. When the session ends, take a short break before beginning again. Keep this tab open while you work.</div></div>
+<script>
+const canvas=document.getElementById('space'),ctx=canvas.getContext('2d'),clock=document.getElementById('clock'),phase=document.getElementById('phase'),statusEl=document.getElementById('status'),progress=document.getElementById('progress');
+const focusSel=document.getElementById('focusLength'),breakSel=document.getElementById('breakLength');let focusSecs=55*60,breakSecs=5*60,remaining=focusSecs,mode='focus',running=false,deadline=0,raf=0,audio=false,lastActivity=Date.now(),particles=[];
+for(let i=0;i<170;i++)particles.push({x:Math.random()*700,y:Math.random()*380,r:.3+Math.random()*1.3,a:.15+Math.random()*.65,s:.2+Math.random()*.9});
+function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function update(){clock.textContent=fmt(remaining);phase.textContent=mode==='focus'?'FOCUS SESSION':'RECOVERY BREAK';statusEl.textContent=running?(mode==='focus'?'FOCUS IN PROGRESS':'BREAK IN PROGRESS'):'PAUSED / READY';let total=mode==='focus'?focusSecs:breakSecs;progress.style.width=(100*(1-remaining/total))+'%'}
+function chime(){if(!audio)return;try{let ac=new(window.AudioContext||window.webkitAudioContext)();[660,880].forEach((hz,i)=>{let o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hz;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.0001,ac.currentTime+i*.18);g.gain.exponentialRampToValueAtTime(.12,ac.currentTime+i*.18+.03);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+i*.18+.4);o.start(ac.currentTime+i*.18);o.stop(ac.currentTime+i*.18+.42)})}catch(e){}}
+function finish(){running=false;if(mode==='focus'){mode='break';remaining=breakSecs;statusEl.textContent='FOCUS COMPLETE · TAKE A BREAK'}else{mode='focus';remaining=focusSecs;statusEl.textContent='BREAK COMPLETE · READY AGAIN'}chime();update()}
+function tick(){if(running){let now=Date.now();remaining=Math.max(0,(deadline-now)/1000);if(remaining<=0)finish();update()}raf=requestAnimationFrame(tick)}
+function start(){if(!running){running=true;deadline=Date.now()+remaining*1000;update()}}
+function pause(){if(running){remaining=Math.max(0,(deadline-Date.now())/1000);running=false;update()}}
+function reset(){running=false;mode='focus';focusSecs=+focusSel.value*60;breakSecs=+breakSel.value*60;remaining=focusSecs;update()}
+document.getElementById('start').onclick=start;document.getElementById('pause').onclick=pause;document.getElementById('reset').onclick=reset;
+focusSel.onchange=reset;breakSel.onchange=reset;document.getElementById('sound').onclick=()=>{audio=!audio;document.getElementById('sound').textContent='♪ Sound: '+(audio?'on':'off')};
+['mousemove','keydown','pointerdown','touchstart'].forEach(ev=>window.addEventListener(ev,()=>lastActivity=Date.now(),{passive:true}));
+function draw(){ctx.clearRect(0,0,700,380);let t=Date.now()/1000,idle=Math.min(1,(Date.now()-lastActivity)/90000);ctx.fillStyle='#080e1b';ctx.fillRect(0,0,700,380);
+particles.forEach(p=>{let a=p.a*(.65+.35*Math.sin(t*p.s+p.x));ctx.fillStyle='rgba(190,213,255,'+a+')';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()});
+let elapsed=mode==='focus'?1-remaining/focusSecs:1,base=mode==='focus'?.12+.42*elapsed:.14;let radius=mode==='focus'?48+elapsed*105:62;
+let cx=350,cy=184;
+ctx.save();ctx.translate(cx,cy);ctx.rotate(t*.12);
+for(let k=0;k<5;k++){ctx.beginPath();ctx.ellipse(0,0,radius*(1.35+k*.16),radius*(.27+k*.035),0,0,Math.PI*2);ctx.strokeStyle='rgba('+(k%2?95:245)+','+(k%2?173:157)+','+(k%2?255:104)+','+(base*.24)+')';ctx.lineWidth=12-k*1.5;ctx.shadowBlur=24;ctx.shadowColor=k%2?'#59aaff':'#ff9e62';ctx.stroke()}
+ctx.restore();
+let glow=ctx.createRadialGradient(cx,cy,radius*.65,cx,cy,radius*1.5);glow.addColorStop(0,'rgba(0,0,0,1)');glow.addColorStop(.68,'rgba(0,0,0,.98)');glow.addColorStop(.82,'rgba(5,9,20,.88)');glow.addColorStop(1,'rgba(5,9,20,0)');
+ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cy,radius*1.55,0,Math.PI*2);ctx.fill();
+ctx.beginPath();ctx.arc(cx,cy,radius*.78,0,Math.PI*2);ctx.fillStyle='#02040a';ctx.shadowColor='#8bcaff';ctx.shadowBlur=22;ctx.fill();ctx.shadowBlur=0;
+ctx.beginPath();ctx.ellipse(cx,cy,radius*1.35,radius*.32,0,Math.PI,Math.PI*2);ctx.strokeStyle='rgba(255,195,143,'+(base*.9)+')';ctx.lineWidth=5;ctx.shadowColor='#ff985f';ctx.shadowBlur=22;ctx.stroke();ctx.shadowBlur=0;
+if(idle>.15){ctx.fillStyle='rgba(3,7,15,'+(idle*.38)+')';ctx.fillRect(0,0,700,380)}
+requestAnimationFrame(draw)}
+reset();tick();draw();
+</script></body></html>"""
+        components.html(focus_html, height=650, scrolling=False)
+    elif game == "🎮 Arcade Challenges":
         st.markdown("### ⚡ New Arcade Challenges")
         st.caption("Six new games plus Quiz Battle and 2048. Built for touchscreens, phones and desktops.")
         arcade_html = r"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
