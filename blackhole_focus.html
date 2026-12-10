@@ -29,26 +29,36 @@ const code=[
 "precision highp float;","void main() { gl_FragColor = vec4(color, 1.0); }","// the simulation continues ..."
 ];
 function resize(){const d=Math.min(devicePixelRatio||1,1.5),w=Math.floor(innerWidth*d),h=Math.floor(innerHeight*d);if(w!==W||h!==H){W=w;H=h;canvas.width=W;canvas.height=H;src.width=W;src.height=H;gl.viewport(0,0,W,H);lastTexture=0}}
-function drawText(t){cx.fillStyle='#111719';cx.fillRect(0,0,W,H);const fs=Math.max(11,Math.min(16,W/105)),lh=fs*1.7;cx.font=fs+'px Consolas,monospace';cx.textBaseline='top';for(let col=0;col<3;col++){const x=18+col*W/3;for(let row=0;row<Math.ceil(H/lh)+1;row++){const idx=(row+col*7+Math.floor(t/14000))%code.length;cx.fillStyle=row%7===0?'rgba(235,238,230,.88)':'rgba(202,211,205,.78)';cx.fillText(code[idx],x,row*lh+(col%2)*5,W/3-24)}}}
+function drawText(t){cx.fillStyle='#111719';cx.fillRect(0,0,W,H);const fs=Math.max(11,Math.min(16,W/105)),lh=fs*1.7;cx.font=fs+'px Consolas,monospace';cx.textBaseline='top';const scroll=(t*.018)%lh;for(let col=0;col<3;col++){const x=18+col*W/3;for(let row=-1;row<Math.ceil(H/lh)+1;row++){const idx=(row+col*7+Math.floor(t/9000)+code.length*3)%code.length;cx.fillStyle=row%7===0?'rgba(245,246,238,.96)':'rgba(213,220,215,.88)';cx.fillText(code[idx],x,row*lh-scroll+(col%2)*5,W/3-24)}}}
 const vs='attribute vec2 p; varying vec2 v; void main(){v=(p+1.0)*.5;gl_Position=vec4(p,0.,1.);}';
 const fs=`precision highp float; varying vec2 v; uniform sampler2D tex; uniform vec2 res; uniform float tm; uniform float progress;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 void main(){
 float aspect=res.x/res.y; vec2 c=vec2(.5,.52); vec2 p=(v-c)*vec2(aspect,1.); float r=length(p); float a=atan(p.y,p.x);
-float rs=.105+.018*progress; float deflect=.010/(r+.018)*exp(-r*1.35); float bend=deflect*(1.+.12*sin(a*3.+tm*.18));
-float twist=.19/(r+.045)*exp(-r*1.7); float rr=max(.001,r-bend); vec2 q=c+vec2(cos(a+twist)*rr/aspect,sin(a+twist)*rr);
-q+=vec2(.0015*sin(tm*.25+a*5.),.001*cos(tm*.2+a*4.))*exp(-r*3.);
+float grow=smoothstep(0.,1.,progress); float rs=mix(.092,.158,grow);
+float pull=(.018+.035*grow)/(r+.028); float swirl=.23/(r+.045);
+float rr=max(.001,r-pull*.13); float aa=a+swirl;
+vec2 q=c+vec2(cos(aa)*rr/aspect,sin(aa)*rr);
+float stream=sin(a*9.+r*46.-tm*1.25)*.0025*exp(-r*2.0);
+q+=vec2(cos(a),sin(a))*stream;
+q+=vec2(.002*sin(tm*.4+a*5.),.0015*cos(tm*.33+a*4.))*exp(-r*3.);
 vec3 col=texture2D(tex,clamp(q,vec2(.001),vec2(.999))).rgb;
-float star=step(.9988,hash(floor(v*res/3.))); col+=vec3(.45,.52,.62)*star*.5;
-float diskR=.245+.008*sin(a*2.+tm*.22); float d=abs(r-diskR);
-float turbulence=.55+.45*sin(a*17.-tm*.75+sin(a*5.)*2.); float beaming=.48+.52*pow(max(0.,cos(a-2.4)),2.);
-float disk=exp(-d*34.)*turbulence*beaming; float inner=exp(-pow((r-.155)*17.,2.));
-float ring=exp(-pow((r-.119)*100.,2.)); float photon=exp(-pow((r-.108)*240.,2.));
-col+=vec3(1.,.19,.045)*disk*1.25+vec3(1.,.52,.20)*disk*disk*1.15;
-col+=vec3(1.,.86,.66)*inner*.38+vec3(.70,.80,1.)*ring*.34+vec3(1.,.96,.86)*photon*.8;
-float hole=1.-smoothstep(rs,rs+.004,r); col*=1.-hole;
-float arc=exp(-pow((r-.116)*180.,2.))*(.5+.5*cos(a*2.)); col+=vec3(.74,.82,1.)*arc*.26;
-float vign=1.-smoothstep(.58,1.,length((v-c)*vec2(.9,1.))); col*=vign; gl_FragColor=vec4(col,1.);
+float star=step(.9987,hash(floor(v*res/3.))); col+=vec3(.55,.63,.72)*star*.55;
+float diskR=mix(.225,.34,grow)+.008*sin(a*2.+tm*.3); float d=abs(r-diskR);
+float turbulence=.55+.45*sin(a*17.-tm*1.15+sin(a*5.)*2.);
+float beaming=.38+.62*pow(max(0.,cos(a-2.4)),2.);
+float disk=exp(-d*mix(39.,31.,grow))*turbulence*beaming;
+float inner=exp(-pow((r-(rs+.052))*19.,2.));
+float ring=exp(-pow((r-(rs+.012))*100.,2.));
+float photon=exp(-pow((r-(rs+.004))*240.,2.));
+col+=vec3(1.,.16,.035)*disk*1.35+vec3(1.,.49,.17)*disk*disk*1.2;
+col+=vec3(1.,.84,.62)*inner*.45+vec3(.72,.82,1.)*ring*.36+vec3(1.,.96,.86)*photon*.85;
+float hole=1.-smoothstep(rs,rs+.005,r); col*=1.-hole;
+float arc=exp(-pow((r-(rs+.006))*180.,2.))*(.5+.5*cos(a*2.)); col+=vec3(.82,.88,1.)*arc*.3;
+float streamLines=pow(max(0.,sin(a*13.+tm*1.8+r*80.)),18.)*exp(-pow((r-diskR)*8.,2.));
+col+=vec3(1.,.55,.27)*streamLines*.55;
+float vign=1.-smoothstep(.66,1.05,length((v-c)*vec2(.9,1.))); col*=vign;
+gl_FragColor=vec4(col,1.);
 }`;
 function sh(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
 function init(){if(!gl)throw Error('WebGL unavailable');program=gl.createProgram();gl.attachShader(program,sh(gl.VERTEX_SHADER,vs));gl.attachShader(program,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);const p=gl.getAttribLocation(program,'p');gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,2,gl.FLOAT,false,0,0);texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.uniform1i(gl.getUniformLocation(program,'tex'),0)}
