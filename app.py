@@ -3149,25 +3149,27 @@ const lines=[
 "// terminal output continues beyond viewport ..."
 ];
 function fit(){let d=Math.min(devicePixelRatio||1,1.5),w=Math.max(640,Math.floor(canvas.clientWidth*d)),h=Math.max(400,Math.floor(canvas.clientHeight*d));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;off.width=w;off.height=h;if(gl)gl.viewport(0,0,w,h)}}
-function drawText(now){let w=off.width,h=off.height;ctx.fillStyle='#17191a';ctx.fillRect(0,0,w,h);let fs=Math.max(10,Math.floor(w/112)),lh=fs*1.55;ctx.font=fs+'px ui-monospace,Consolas,monospace';ctx.textBaseline='top';for(let y=0,k=0;y<h+lh;y+=lh,k++){ctx.globalAlpha=.55+(k%5)*.08;ctx.fillStyle=k%6===0?'#d0d1c8':'#aeb3ae';ctx.fillText(lines[(k+Math.floor(now/18000))%lines.length],10+(k%3)*9,y,w-20)}ctx.globalAlpha=1}
+function drawText(now){let w=off.width,h=off.height;ctx.fillStyle='#25292a';ctx.fillRect(0,0,w,h);let fs=Math.max(11,Math.floor(w/105)),lh=fs*1.72;ctx.font=fs+'px ui-monospace,Consolas,monospace';ctx.textBaseline='top';for(let y=0,k=0;y<h+lh;y+=lh,k++){ctx.globalAlpha=.92;ctx.fillStyle=k%5===0?'#e0e1d9':'#c2c7c2';ctx.fillText(lines[(k+Math.floor(now/18000))%lines.length],14+(k%3)*11,y,w-28)}ctx.globalAlpha=1}
 const vertex='attribute vec2 p; varying vec2 v; void main(){v=(p+1.0)*0.5;gl_Position=vec4(p,0.,1.);}';
 const fragment=[
 'precision highp float; varying vec2 v; uniform sampler2D tex; uniform float tm; uniform float idle;',
-'void main(){',
-'vec2 c=vec2(.5,.53),q=v-c; float r=length(q),a=atan(q.y,q.x);',
-'float bend=.030/(r+.018)*exp(-r*2.8); float twist=.11/(r+.04)*exp(-r*2.0);',
-'float aa=a+twist; vec2 uv=c+vec2(cos(aa),sin(aa))*(r-bend*.16);',
-'uv+=vec2(.003*sin(tm*.7+a*7.),.002*cos(tm*.5+a*5.))*exp(-r*4.);',
-'vec3 col=texture2D(tex,clamp(uv,vec2(.002),vec2(.998))).rgb;',
-'float dr=abs(r-(.205+.008*sin(a*3.+tm*.7))); float disk=exp(-dr*48.)*(.55+.45*sin((a+2.0/(r+.035)-tm*.42)*11.));',
-'float photon=exp(-pow((r-.119)*155.,2.)); float hot=exp(-pow((r-.145)*25.,2.));',
-'col+=vec3(1.,.32,.11)*disk*.9+vec3(1.,.82,.62)*disk*disk*.7;',
-'col+=vec3(.98,.82,.65)*hot*.25+vec3(1.,.92,.8)*photon*.95;',
-'float shadow=1.-smoothstep(.102,.116,r); col*=shadow;',
-'col+=vec3(.72,.8,1.)*exp(-pow((r-.116)*42.,2.))*.2;',
-'col*=1.-smoothstep(.43,.78,length((v-c)*vec2(1.,.78))); col*=1.-.32*idle;',
-'gl_FragColor=vec4(col,1.); }'
-].join('\n');
+'void main(){
+'float aspect=1.72; vec2 c=vec2(.5,.52); vec2 p=(v-c)*vec2(aspect,1.0); float r=length(p); float a=atan(p.y,p.x);',
+'float bend=.052/(r+.032)*exp(-r*1.55); float twist=.105/(r+.065)*exp(-r*1.55);',
+'float aa=a+twist; float rr=max(.001,r-bend*.12); vec2 warped=c+vec2(cos(aa)*rr/aspect,sin(aa)*rr);',
+'warped+=vec2(.0025*sin(tm*.55+a*6.),.002*cos(tm*.42+a*4.))*exp(-r*3.0);',
+'vec3 col=texture2D(tex,clamp(warped,vec2(.002),vec2(.998))).rgb;',
+'float diskRadius=.205+.006*sin(a*2.0+tm*.45); float disk=exp(-pow((r-diskRadius)*42.0,2.0));',
+'float streak=.58+.42*sin((a+1.7/(r+.055)-tm*.32)*13.0+sin(a*5.0)*1.2);',
+'float inner=exp(-pow((r-.132)*24.0,2.0)); float photon=exp(-pow((r-.104)*190.0,2.0));',
+'col+=vec3(1.0,.24,.075)*disk*streak*1.05;',
+'col+=vec3(1.0,.69,.39)*disk*disk*.95+vec3(.42,.57,.88)*disk*.16;',
+'col+=vec3(1.0,.83,.62)*inner*.24+vec3(1.0,.94,.82)*photon*.95;',
+'float shadow=1.0-smoothstep(.088,.096,r); col*=shadow;',
+'col+=vec3(.72,.82,1.0)*exp(-pow((r-.099)*48.0,2.0))*.24;',
+'float vignette=1.0-smoothstep(.58,1.08,length((v-c)*vec2(.9,1.0))); col*=vignette;',
+'col*=1.0-.22*idle; gl_FragColor=vec4(col,1.0); }'
+].join('\\n');
 function shader(type,src){let x=gl.createShader(type);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x}
 if(gl){try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);let p=gl.getAttribLocation(program,'p');gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,2,gl.FLOAT,false,0,0);texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.uniform1i(gl.getUniformLocation(program,'tex'),0)}catch(e){program=null}}
 function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
