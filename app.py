@@ -517,6 +517,16 @@ DEFAULT_MAPPINGS = [
     ("Vipin DCA 20/10/2026", "Vipin", "DCA", "Kerala"),
     ("Nanny Hiring Vipin 07/11/2026", "Vipin", "Hiring", "Kerala"),
     ("Febin Accountant Hiring 12/11/2026", "Febin", "Hiring", "Kerala"),
+    # New campaigns supplied on 16 Dec 2026.
+    ("Arya Career Guidance 28/11/2026", "Arya", "Career Guidance", "Salmiya"),
+    ("Hishana Bord Exam 30/11/2026", "Hishana", "Board Exam", "Bahrain"),
+    ("Roshni Xmas offer 12/07/2026", "Roshni", "Christmas Offer", "Kerala"),
+    ("Hishana Workshop 10/12/2026", "Hishana", "Workshop", "Bahrain"),
+    ("Arya | Xmas Offer | 15/12/26", "Arya", "Christmas Offer", "Salmiya"),
+    ("Ligin | Xmas Offer | 15/12/26", "Ligin", "Christmas Offer", "Salmiya"),
+    ("Jincy | Xmas Offer | 15/12/26", "Jincy", "Christmas Offer", "Mangaf"),
+    ("Hishana | Xmas Offer | 15/12/26", "Hishana", "Christmas Offer", "Bahrain"),
+    ("Shabna | Xmas Offer | 15/12/26", "Shabna", "Christmas Offer", "Bahrain"),
 ]
 
 BRANCH_ORDER = ["Mangaf", "Salmiya", "Bahrain", "Kerala"]
