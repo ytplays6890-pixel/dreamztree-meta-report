@@ -638,6 +638,8 @@ def infer_campaign(name, mappings):
         (r"\bhospital\s+administration\b|\bhospital\s+admin\b", "Hospital Admin"),
         (r"\boffice\s+management\b", "Office Management"),
         (r"\bhigher\s+education\b", "Higher Education"),
+        (r"\bmba\s+(?:in\s+)?healthcare\b|\bmba\s+health\s+care\b", "MBA in Healthcare"),
+        (r"\bmba\s+influencer\s+ad\b", "MBA Influencer Ad"),
         (r"\bteacher\s+training\b", "Teacher Training"),
         (r"\blanguage\s+training\b", "Language Training"),
         (r"\bdigital\s+marketing\b|\bdm\b", "Digital Marketing"),
