@@ -521,6 +521,8 @@ DEFAULT_MAPPINGS = [
     ("Arya Career Guidance 28/11/2026", "Arya", "Career Guidance", "Salmiya"),
     ("Hishana Bord Exam 30/11/2026", "Hishana", "Board Exam", "Bahrain"),
     ("Roshni Xmas offer 12/07/2026", "Roshni", "Christmas Offer", "Kerala"),
+    ("Jincy MBA in Healthcare 28/11/2026", "Jincy", "MBA in Healthcare", "Mangaf"),
+    ("Arya | MBA Influencer Ad | 24/12/26", "Arya", "MBA Influencer Ad", "Salmiya"),
     ("Hishana Workshop 10/12/2026", "Hishana", "Workshop", "Bahrain"),
     ("Arya | Xmas Offer | 15/12/26", "Arya", "Christmas Offer", "Salmiya"),
     ("Ligin | Xmas Offer | 15/12/26", "Ligin", "Christmas Offer", "Salmiya"),
