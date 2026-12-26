@@ -563,19 +563,27 @@ def normalize(s):
     return re.sub(r"[^a-z0-9]+", " ", str(s).lower()).strip()
 
 def read_mapping_file(upload):
+    # Always retain built-in campaign mappings; an uploaded file supplements them
+    # and overrides a built-in row when the normalized campaign name is identical.
+    base = pd.DataFrame(DEFAULT_MAPPINGS, columns=["Campaign", "Staff", "Course", "Branch"])
     if upload is None:
-        return pd.DataFrame(DEFAULT_MAPPINGS, columns=["Campaign", "Staff", "Course", "Branch"])
+        return base
     try:
         df = pd.read_excel(upload) if upload.name.lower().endswith((".xlsx", ".xls")) else pd.read_csv(upload)
         cols = {normalize(c): c for c in df.columns}
         needed = ["campaign", "staff", "course", "branch"]
         if not all(x in cols for x in needed):
             st.error("Mapping file must have columns: Campaign, Staff, Course, Branch.")
-            return pd.DataFrame(DEFAULT_MAPPINGS, columns=["Campaign", "Staff", "Course", "Branch"])
-        return df[[cols[x] for x in needed]].rename(columns={cols[x]: x.title() for x in needed}).fillna("")
+            return base
+        uploaded = df[[cols[x] for x in needed]].rename(columns={cols[x]: x.title() for x in needed}).fillna("")
+        combined = pd.concat([base, uploaded], ignore_index=True)
+        combined["_key"] = combined["Campaign"].astype(str).map(normalize)
+        # Uploaded rows are later in the table, so keep the user's custom version.
+        combined = combined.drop_duplicates(subset=["_key"], keep="last").drop(columns=["_key"])
+        return combined.reset_index(drop=True)
     except Exception as e:
         st.error(f"Could not read mapping file: {e}")
-        return pd.DataFrame(DEFAULT_MAPPINGS, columns=["Campaign", "Staff", "Course", "Branch"])
+        return base
 
 def infer_campaign(name, mappings):
     """Resolve campaign using exact/partial mappings, staff aliases, course clues and branch rules."""
