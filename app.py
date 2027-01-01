@@ -90,12 +90,13 @@ def build_daily_report_files(report_date, leads, spend_kwd, market_rows, hiring,
 
 
 
-# ── New Year 2027 celebration (visual-only; does not touch report data) ──────
+# ── New Year 2027 celebration (non-blocking, post-login) ────────────────
 def show_new_year_celebration():
-    """Show a lightweight New Year greeting once per browser session."""
+    """Show a lightweight celebration toast once per browser session."""
     if st.session_state.get("_dt_new_year_2027_seen"):
         return
     st.session_state["_dt_new_year_2027_seen"] = True
+    st.toast("Happy New Year 2027! Wishing the Dreamztree team a successful year ahead.", icon="🎉")
     st.markdown(
         """
         <div style="
