@@ -4101,8 +4101,10 @@ button:hover,select:hover{background:rgba(48,59,78,.99)}
 
 
 def main():
-    show_new_year_celebration()
     require_login()
+    # Show the New Year celebration only after authentication, once per session.
+    # It is a lightweight visual banner and does not block report interactions.
+    show_new_year_celebration()
     st.session_state.pop("login_just_succeeded", False)
     inject_premium_theme()
     inject_performance_patch()
