@@ -92,89 +92,39 @@ def build_daily_report_files(report_date, leads, spend_kwd, market_rows, hiring,
 
 # ── New Year 2027 celebration (visual-only; does not touch report data) ──────
 def show_new_year_celebration():
-    """Show a brief New Year greeting once per browser session."""
+    """Show a lightweight New Year greeting once per browser session."""
     if st.session_state.get("_dt_new_year_2027_seen"):
         return
     st.session_state["_dt_new_year_2027_seen"] = True
-    components.html(
-        r"""
-        <div id="dt-newyear-wrap" aria-label="Happy New Year 2027 celebration">
-          <canvas id="dt-newyear-canvas"></canvas>
-          <div class="dt-newyear-card">
-            <div class="dt-newyear-kicker">DREAMZTREE TRAINING ACADEMY</div>
-            <div class="dt-newyear-title">Happy New Year <span>2027</span></div>
-            <div class="dt-newyear-copy">New goals. New opportunities. Another year of growth.</div>
-            <div class="dt-newyear-footer">Wishing the Dreamztree team a successful year ahead</div>
-            <button id="dt-newyear-close" type="button">Continue to Dashboard</button>
+    st.balloons()
+    st.markdown(
+        """
+        <div style="
+          position:relative;overflow:hidden;text-align:center;
+          margin:0 0 22px;padding:25px 18px 23px;border-radius:20px;
+          border:1px solid rgba(39,217,154,.32);
+          background:
+            radial-gradient(ellipse at 15% 0%,rgba(39,217,154,.18),transparent 48%),
+            radial-gradient(ellipse at 85% 100%,rgba(59,130,246,.14),transparent 48%),
+            linear-gradient(135deg,#17232d,#0e151e);
+          box-shadow:0 16px 42px rgba(0,0,0,.22);
+        ">
+          <div style="font-size:10px;letter-spacing:.24em;font-weight:800;color:#64e6b5">
+            DREAMZTREE TRAINING ACADEMY
+          </div>
+          <div style="margin:10px 0 7px;font-size:clamp(30px,5vw,48px);
+            line-height:1.08;font-weight:850;letter-spacing:-.045em;color:#f8fafc">
+            Happy New Year <span style="color:#36dfa2;text-shadow:0 0 24px rgba(39,217,154,.25)">2027</span>
+          </div>
+          <div style="font-size:14px;color:#d3dde7">
+            New goals. New opportunities. Another year of growth.
+          </div>
+          <div style="margin-top:9px;font-size:11px;color:#91a2b4">
+            Wishing the Dreamztree team a successful year ahead.
           </div>
         </div>
-        <style>
-          #dt-newyear-wrap{position:fixed;inset:0;z-index:999999;background:rgba(5,10,16,.91);
-            display:flex;align-items:center;justify-content:center;overflow:hidden;
-            font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-          #dt-newyear-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-          .dt-newyear-card{position:relative;z-index:1;width:min(590px,calc(100vw - 32px));text-align:center;
-            padding:clamp(26px,5vw,48px) 24px;border:1px solid rgba(39,217,154,.35);
-            border-radius:26px;background:radial-gradient(ellipse at 50% 0%,rgba(39,217,154,.16),transparent 65%),
-            linear-gradient(145deg,#17232d,#0e151e);box-shadow:0 28px 100px rgba(0,0,0,.55);
-            animation:dtNewYearIn .75s cubic-bezier(.2,.8,.2,1) both}
-          .dt-newyear-kicker{font-size:11px;letter-spacing:.23em;font-weight:800;color:#64e6b5}
-          .dt-newyear-title{margin:17px 0 12px;color:#f8fafc;font-weight:850;letter-spacing:-.055em;
-            line-height:1.04;font-size:clamp(32px,7vw,58px)}
-          .dt-newyear-title span{display:block;color:#36dfa2;text-shadow:0 0 34px rgba(39,217,154,.28)}
-          .dt-newyear-copy{font-size:clamp(14px,2.2vw,17px);color:#d3dde7}
-          .dt-newyear-footer{margin-top:13px;font-size:12px;color:#91a2b4}
-          #dt-newyear-close{margin-top:25px;padding:11px 19px;border:0;border-radius:11px;
-            background:linear-gradient(135deg,#35e0a4,#13a878);color:#07150f;font-weight:800;cursor:pointer}
-          @keyframes dtNewYearIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
-          @media(prefers-reduced-motion:reduce){.dt-newyear-card{animation:none!important}}
-        </style>
-        <script>
-          (function(){
-            const root=document.getElementById('dt-newyear-wrap');
-            const canvas=document.getElementById('dt-newyear-canvas');
-            const ctx=canvas.getContext('2d');
-            let w=0,h=0,raf=0,items=[],start=Date.now();
-            function resize(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerHeight}
-            function burst(){
-              const x=Math.random()*w,y=Math.random()*h*.55;
-              for(let i=0;i<42;i++){
-                const a=Math.PI*2*i/42,spd=1.2+Math.random()*3.1;
-                items.push({x,y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,
-                  life:55+Math.random()*35,max:90,size:1.3+Math.random()*2.2,
-                  hue:[151,164,190,43,275][Math.floor(Math.random()*5)]});
-              }
-            }
-            function frame(){
-              ctx.clearRect(0,0,w,h);
-              if(Date.now()-start<5200 && Math.random()<.055)burst();
-              items=items.filter(p=>p.life>0);
-              for(const p of items){
-                p.x+=p.vx;p.y+=p.vy;p.vy+=.025;p.vx*=.992;p.life--;
-                ctx.globalAlpha=Math.max(0,p.life/p.max);
-                ctx.fillStyle='hsl('+p.hue+' 90% 68%)';
-                ctx.fillRect(p.x,p.y,p.size,p.size);
-              }
-              ctx.globalAlpha=1;
-              if(Date.now()-start<6500 || items.length)raf=requestAnimationFrame(frame);
-            }
-            resize();window.addEventListener('resize',resize);burst();burst();frame();
-            document.getElementById('dt-newyear-close').addEventListener('click',()=>{
-              cancelAnimationFrame(raf);root.style.transition='opacity .35s ease';root.style.opacity='0';
-              setTimeout(()=>root.remove(),360);
-            });
-            setTimeout(()=>{
-              if(root.isConnected){
-                root.style.transition='opacity .5s ease';root.style.opacity='0';
-                setTimeout(()=>root.remove(),520);
-              }
-            },6500);
-          })();
-        </script>
         """,
-        height=0,
-        width=0,
-        scrolling=False,
+        unsafe_allow_html=True,
     )
 
 
