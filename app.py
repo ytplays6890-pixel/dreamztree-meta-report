@@ -96,7 +96,6 @@ def show_new_year_celebration():
     if st.session_state.get("_dt_new_year_2027_seen"):
         return
     st.session_state["_dt_new_year_2027_seen"] = True
-    st.balloons()
     st.markdown(
         """
         <div style="
@@ -210,9 +209,8 @@ def _save_auth_cookie(payload):
         # The installed streamlit-cookies-controller 0.0.4 API documents
         # set(name, value). Avoid unsupported keyword arguments.
         _auth_cookie_controller.set(_AUTH_COOKIE_NAME, token)
-        # The component writes in the browser asynchronously. Give it time to
-        # commit the cookie before the login flow triggers a Streamlit rerun.
-        time.sleep(1.0)
+        # Keep the login flow responsive; the browser component commits asynchronously.
+        time.sleep(0.25)
         return True
     except Exception as exc:
         st.warning(f"Could not save the persistent login cookie: {exc}")
@@ -235,7 +233,8 @@ def _restore_auth_cookie(client):
     try:
         cookies = _auth_cookie_controller.getAll()
         if not isinstance(cookies, dict) or _AUTH_COOKIE_NAME not in cookies:
-            time.sleep(1.0)
+            # Short retry only; avoid blocking the first page render for a full second.
+            time.sleep(0.2)
             cookies = _auth_cookie_controller.getAll()
     except Exception as exc:
         st.session_state["_dt_auth_restore_error"] = (
